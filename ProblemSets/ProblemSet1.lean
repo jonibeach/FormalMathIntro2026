@@ -47,7 +47,7 @@ for some real number `c ∈ ℝ`, then you have formalized that predicate *incor
 The mathematical meaning should be: The equality `f(x+y) = f(x) + f(y)` holds for all `x` and `y`
 in the domain of definition of `f` (i.e., for all real numbers `x, y ∈ ℝ`). -/
 def IsAdditive (f : ℝ → ℝ) : Prop :=
-  sorry -- Replace this `sorry` with *your definition*.
+  ∀ x y : ℝ, f (x + y) = (f x) + (f y)
 
 end design_additivity_predicate
 
@@ -57,41 +57,57 @@ section use_additivity_predicate
 Show (using your definition of additivity), that the constant function zero is additive. -/
 lemma isAdditive_zero :
     IsAdditive (fun _ ↦ 0) := by
-  sorry -- Replace this `sorry` with *your proof*.
+      unfold IsAdditive
+      intro x y
+      simp only [add_zero]
+
 
 /-- **EXERCISE 2:**
 Show (using your definition of additivity), that the function `x ↦ -37 * x` is additive. -/
 lemma isAdditive_neg_thirtyseven_mul_self :
     IsAdditive (fun x ↦ -37 * x) := by
-  sorry -- Replace this `sorry` with *your proof*.
+      intro x y
+      simp only [mul_add]
 
 /-- **EXERCISE 3:**
 Show (using your definition of additivity), that the function `x ↦ x + 37` is not additive. -/
 lemma not_isAdditive_self_add_thirtyseven :
     ¬ IsAdditive (fun x ↦ x + 37) := by
-  sorry -- Replace this `sorry` with *your proof*.
+      intro h
+      have h00 := h 0 0
+      simp only [] at h00
+      norm_num at h00
 
 /-- **EXERCISE 4:**
 Show (using your definition of additivity), that the absolute value function is not
 additive. -/
 lemma not_isAdditive_abs :
     ¬ IsAdditive (fun x ↦ |x|) := by
-  sorry -- Replace this `sorry` with *your proof*.
+      intro h
+      have h00 := h (-1) 1
+      simp only [] at h00
+      norm_num at h00
 
 /-- **EXERCISE 5:**
 Show (using your definition of additivity), that if `f` is additive, then `f(0) = 0`. -/
 lemma apply_zero_eq_of_isAdditive
     (f : ℝ → ℝ) (f_additive : IsAdditive f) :
     f 0 = 0 := by
-  sorry -- Replace this `sorry` with *your proof*.
+      have h00 := f_additive 0 0
+      simp only [zero_add] at h00
+      linarith
 
+    
 /-- **EXERCISE 6:**
 Show (using your definition of additivity), that if `f` is additive, then
 `f(42) + f(-5) = f(37)`. -/
 lemma apply_fortytwo_add_apply_neg_five_eq_of_isAdditive
     (f : ℝ → ℝ) (f_additive : IsAdditive f) :
     f 42 + f (-5) = f 37 := by
-  sorry -- Replace this `sorry` with *your proof*.
+      have h00 := f_additive 42 (-5)
+      norm_num at h00
+      symm at h00
+      exact h00
 
 /-- **EXERCISE 7:**
 Show (using your definition of additivity), that if `f` is additive then `f(n) = n * f(1)`
@@ -102,10 +118,12 @@ lemma apply_nat_eq_mul_apply_one_of_isAdditive
   -- Note: the proof uses induction. I have already an induction proof skeleton, and
   -- you should only fill in the proofs of the base case and the induction step.
   induction n with
-  | zero => -- Base case.
-    sorry -- Replace this `sorry` with *your proof* of the base case.
-  | succ n hn => -- Induction step.
-    sorry -- Replace this `sorry` with *your proof* of the induction step.
+  | zero =>
+    simp [apply_zero_eq_of_isAdditive f f_additive]
+  | succ n hn =>
+    simp only [Nat.cast_add, Nat.cast_one]
+    rw [f_additive, hn]
+    rw [add_one_mul]
 
 /-- **EXERCISE 8:**
 Show (using your definition of additivity), that if `f` and `g` are additive, then also `f + g`
@@ -117,7 +135,10 @@ unfold this pointwise sum definition of the values of `f + g`. -/
 lemma isAdditive_add
     (f g : ℝ → ℝ) (f_additive : IsAdditive f) (g_additive : IsAdditive g) :
     IsAdditive (f + g) := by
-  sorry -- Replace this `sorry` with *your proof*.
+      intro x y
+      rw [Pi.add_apply, Pi.add_apply, Pi.add_apply]
+      rw [f_additive, g_additive]
+      ring
 
 end use_additivity_predicate
 
