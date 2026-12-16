@@ -41,11 +41,24 @@ lemma isCauchy_def {a : ℕ → ℝ} :
 /-- Any convergent real-number sequence is necessarily a Cauchy sequence. -/
 theorem isCauchy_of_tendsTo {a : ℕ → ℝ} {t : ℝ} (a_lim : TendsTo a t) :
     IsCauchy a := by
-  -- This is some work --- make sure you know the math proof first!
-  -- You may take some inspiration from the uniqueness of limits proof.
-  sorry
+      intro ε hε
+      have hε2 := div_pos hε two_pos
 
+      obtain ⟨B, hB⟩ := a_lim (ε/2) hε2
+      use B
 
+      intro n m hn hm
+      have hn := hB n hn
+      have hm := hB m hm
+
+      have hsum := add_lt_add hn hm
+
+      have hsum': |a n - a m| ≤ |a n - t| + |a m - t| := by
+        rw [abs_sub_comm (a m) t]
+        exact abs_sub_le (a n) t (a m)
+
+      have := lt_of_le_of_lt hsum' hsum
+      linarith
 
 /-
 ## Cauchy sequences are necessarily bounded
@@ -60,28 +73,60 @@ def IsBounded (a : ℕ → ℝ) :=
 -- Before we can prove that all Cauchy-sequences are bounded, we need an auxiliary result.
 lemma exists_forall_abs_initial_le (a : ℕ → ℝ) (m : ℕ) :
     ∃ M, ∀ n < m, |a n| ≤ M := by
-  -- Induction on `m`; fill in the base case and the induction step.
   induction m with
-  | zero => -- Base case.
-    sorry
-  | succ m ih_m => -- Induction step.
-    -- *Hint:* The tactic `omega` can settle the arithmetic about `n < m + 1`.
-    sorry
+  | zero =>
+    simp only [not_lt_zero, IsEmpty.forall_iff, implies_true, exists_const]
+  | succ m ih_m =>
+    obtain ⟨M, hM⟩  := ih_m
+    let b := max M |a m|
+    use b
+
+    intro n hn
+    have n_eq_or_lt : n < m ∨ n = m := by omega
+
+    rcases n_eq_or_lt with h | h
+    .
+      exact le_sup_of_le_left (hM n h)
+    .
+      simp only [h]
+      exact Std.right_le_max
 
 -- EXERCISE 3
 /-- Any Cauchy sequence is bounded. -/
 theorem isBounded_of_isCauchy {a : ℕ → ℝ} (a_cauchy : IsCauchy a) :
     IsBounded a := by
-  -- This is some work --- make sure you know the math proof first!
-  sorry
+      obtain ⟨M, hM⟩ := a_cauchy 1 one_pos
+      unfold IsBounded
+
+      obtain ⟨B, hB⟩ := exists_forall_abs_initial_le a M
+
+      use max B (1 + |a M|)
+      intro n
+
+
+      rcases lt_or_ge n M with h | h
+      .
+        exact le_sup_of_le_left (hB n h)
+      .
+
+
+        have h':  ∀ (n : ℕ), M ≤ n → |a n| < 1 + |a M| := by
+          intro n' hn'
+          have h := fun n hn => hM n M hn le_rfl
+          have s := h n' hn'
+
+          linarith [abs_sub_abs_le_abs_sub (a n') (a M)]
+
+        simp only [le_max_iff]
+        right
+        linarith [h' n h]
 
 -- EXERCISE 4
 -- Now we easily get that:
 /-- Any convergent real-number sequence is bounded. -/
 theorem isBounded_of_tendsTo {a : ℕ → ℝ} {t : ℝ} (a_lim : TendsTo a t) :
     IsBounded a := by
-  -- This is easy now!
-  sorry
+      exact isBounded_of_isCauchy (isCauchy_of_tendsTo a_lim)
 
 end
 
