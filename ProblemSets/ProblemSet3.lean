@@ -189,7 +189,7 @@ _"`f` is a symmetry of the square"_. The mathematical meaning should be:
     in the sense that `f(p) ≈ f(q)` holds if and only if `p ≈ q` holds.
 -/
 def IsSquareSymmetry (f : Square → Square) : Prop :=
-  sorry -- Replace this `sorry` with *your definition*.
+  Function.Bijective f ∧ ∀ (p q : Square), ((p ≈ q) ↔ ((f p) ≈ (f q)))
 
 /-- The type of *symmetries of the square*, defined as the subtype of functions
 `f : Square → Square` satisfying the predicate `IsSquareSymmetry` *(defined by you!)*. -/
@@ -205,7 +205,13 @@ Show (using your definition of square symmetries), that the identity function of
 a symmetry of the square. -/
 lemma isSquareSymmetry_id :
     IsSquareSymmetry id := by
-  sorry -- Replace this `sorry` with *your proof*.
+      constructor
+      .
+        exact Function.bijective_id
+      .
+        intro p q
+        exact SimpleGraph.adj_congr_of_sym2 Square.graph rfl
+      
 
 /-- The rotation of `Square` counterclockwise by 90°. -/
 def Square.rotate : Square → Square := fun p ↦ ⟨-p.2, p.1⟩
@@ -216,22 +222,25 @@ Show (using your definition of square symmetries), that the 90° counterclockwis
 `Square.rotate` is a symmetry of the square. -/
 lemma isSquareSymmetry_rotate :
     IsSquareSymmetry Square.rotate := by
-  sorry -- Replace this `sorry` with *your proof*.
+      constructor
+      . 
+        decide
+      .
+        decide
 
 /-- **DESIGN EXERCISE B:** Define a function `Square.mirror : Square → Square`, which performs the
 reflection of `Square` across the x-axis.
 It could be written `NE ↦ SE`, `NW ↦ SW`, `SW ↦ NW`, `SE ↦ NE`, or more concisely in coordinates
 (compare with the definition of `Square.rotate` above). -/
-def Square.mirror : Square → Square :=
-  sorry -- Replace this `sorry` with *your definition*.
+def Square.mirror : Square → Square := fun p => ⟨p.1, -p.2⟩
 
 /-- **EXERCISE 3:**
 Show that your definition of `Square.mirror : Square → Square` does what it is supposed to do.
 (If you have designed the definition well, the proofs here should be `rfl`). -/
-lemma Square.mirror_NE : NE.mirror = SE := by sorry -- Replace this `sorry` with *your proof*.
-lemma Square.mirror_NW : NW.mirror = SW := by sorry -- Replace this `sorry` with *your proof*.
-lemma Square.mirror_SW : SW.mirror = NW := by sorry -- Replace this `sorry` with *your proof*.
-lemma Square.mirror_SE : SE.mirror = NE := by sorry -- Replace this `sorry` with *your proof*.
+lemma Square.mirror_NE : NE.mirror = SE := by rfl 
+lemma Square.mirror_NW : NW.mirror = SW := by rfl 
+lemma Square.mirror_SW : SW.mirror = NW := by rfl 
+lemma Square.mirror_SE : SE.mirror = NE := by rfl 
 
 open Square in
 /-- **EXERCISE 4:**
@@ -239,7 +248,11 @@ Show (using your definition of square symmetries and your definition of the refl
 that the reflection `Square.mirror` across the x-axis is a symmetry of the square. -/
 lemma isSquareSymmetry_mirror :
     IsSquareSymmetry Square.mirror := by
-  sorry -- Replace this `sorry` with *your proof*.
+      constructor
+      . 
+        decide
+      .
+        decide
 
 /-- A scrambling permutation of the vertices of the `Square`,
 defined by `NE ↦ NE`, `NW ↦ SW`, `SW ↦ SE`, `SE ↦ NW`. -/
@@ -255,7 +268,10 @@ Show (using your definition of square symmetries), that the scrambling permutati
 `Square.scramble`: `NE ↦ NE`, `NW ↦ SW`, `SW ↦ SE`, `SE ↦ NW`, is not a symmetry of the square. -/
 lemma not_isSquareSymmetry_scramble :
     ¬ IsSquareSymmetry Square.scramble := by
-  sorry -- Replace this `sorry` with *your proof*.
+      unfold IsSquareSymmetry
+      intro h
+      have hpreserves := h.2
+      exact absurd hpreserves (by decide)
 
 /-- A map which collapses two vertices of the `Square`, defined by
 `NE ↦ NE`, `NW ↦ NW`, `SW ↦ NE`, `SE ↦ SE`. -/
@@ -271,7 +287,10 @@ Show (using your definition of square symmetries), that the collapsing map `Squa
 `NE ↦ NE`, `NW ↦ NW`, `SW ↦ NE`, `SE ↦ SE`, is not a symmetry of the square. -/
 lemma not_isSquareSymmetry_squash :
     ¬ IsSquareSymmetry Square.squash := by
-  sorry -- Replace this `sorry` with *your proof*.
+      unfold IsSquareSymmetry
+      intro h
+      have hinj := h.1
+      exact absurd hinj (by decide)
 
 open Square in
 /-- **EXERCISE 7:**
@@ -280,7 +299,17 @@ of the square is itself a symmetry of the square. -/
 lemma isSquareSymmetry_comp {f g : Square → Square}
     (hf : IsSquareSymmetry f) (hg : IsSquareSymmetry g) :
     IsSquareSymmetry (f ∘ g) := by
-  sorry -- Replace this `sorry` with *your proof*.
+
+      constructor
+      .
+        exact Function.Bijective.comp hf.1 hg.1
+      . 
+        intro p q
+        rw [hg.2]
+        rw [hf.2]
+
+        rfl
+
 
 /-- You have basically proven that the symmetries of the square form a monoid.
 In fact they form a group, but we will not prove it here. -/
@@ -322,6 +351,7 @@ to examine, e.g.:
 ```
 -/
 
+
 /-- The 90° counterclockwise rotation as an element of the monoid (really a group) `SquareSymmetry`. -/
 def SquareSymmetry.rotate : SquareSymmetry := ⟨Square.rotate, isSquareSymmetry_rotate⟩
 
@@ -340,7 +370,8 @@ def SquareSymmetry.dihedralGroupHom : DihedralGroup 4 →* SquareSymmetry where
     -- `fin_cases g₁ <;> fin_cases g₂ <;> decide`. Lean then just checks all 64 cases,
     -- and you don't have to. Replace the sorry by that case-split and decision automation
     -- once you have a good definition of `Square.mirror`.
-    sorry -- fin_cases g₁ <;> fin_cases g₂ <;> decide
+    fin_cases g₁ <;> fin_cases g₂ <;> decide
+
 
 
 /-- **EXERCISE 8:**
@@ -356,7 +387,26 @@ lemma SquareSymmetry.mirror_mul_rotate_pow (n : ℕ) :
   -- of `dihedralGroupHom : DihedralGroup 4 →* SquareSymmetry`, then what remains
   -- should be really easy (since `simp` uses the relations in `DihedralGroup 4`).
   -- (A direct proof of this using only `SquareSymmetry` would be much more work!)
-  sorry -- Replace this `sorry` with *your proof*.
+
+      have hr: rotate = (dihedralGroupHom (.r 1)) := by
+        rfl
+      have mr: mirror = (dihedralGroupHom (.sr 0)) := by 
+        rfl
+      rw [hr, mr]
+
+      rw [← map_pow, ← map_mul]
+      rw [← map_pow, ← map_mul]
+
+      simp only [
+        DihedralGroup.r_pow, one_mul, DihedralGroup.sr_mul_r, 
+        zero_add, Nat.cast_mul, Nat.cast_ofNat,
+        DihedralGroup.r_mul_sr, zero_sub
+      ]
+
+      congr 1
+      simp only [DihedralGroup.sr.injEq, eq_neg_iff_add_eq_zero]
+      ring_nf
+      reduce_mod_char
 
 end symmetries_of_the_square
 
