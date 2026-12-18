@@ -106,43 +106,82 @@ variable {F : R → S}
 /-- The function `lcInv F` is increasing. -/
 lemma lcInv_mono (F : R → S) :
     Monotone (lcInv F) := by
-  -- Quite straightforward, but make sure you know the maths proof first.
-  sorry
+      intro a b hab
+
+
+      apply sInf_le_sInf
+      intro b1 hb1
+
+
+      have h := le_trans hab hb1
+      exact h
 
 -- **EXERCISE 2:** Prove that...
 lemma lcInv_apply_self_le (x : R) :
     (lcInv F) (F x) ≤ x := by
-  -- Very easy, but again make sure you know the maths proof first.
-  sorry
+      apply sInf_le
+      exact le_rfl
 
 -- **EXERCISE 3:** Prove that...
 lemma le_sInf_setOf_lcInv_ge (x x' : R) (hx : x' < x) :
     F x' ≤ sInf {y | x ≤ lcInv F y} := by
+
   -- Hint: First prove that when `x' < x` we have `(lcInv F) (F x') ≤ x' < x`.
+      have h: (lcInv F) (F x') < x := by
+        apply lt_of_le_of_lt (lcInv_apply_self_le x')
+        exact hx
+
   -- Hint: Use a proof by contradiction, where the contradiction is with the property that the
   -- infimum (in the statement) is the greatest lower bound for a set.
-  sorry
+      by_contra c
+      push Not at c
+      rw [sInf_lt_iff] at c
+      obtain ⟨a, ha, ha'⟩ := c
+
+      apply le_of_lt at ha'
+      apply lcInv_mono F at ha'
+
+      replace ha' := ha.trans ha'
+      have h := lt_of_le_of_lt ha' h
+      exact h.false
 
 -- **EXERCISE 4:** Prove that...
 lemma sInf_setOf_lcInv_ge_ge_sSup (x : R) :
     sInf {y | x ≤ lcInv F y} ≥ sSup (F '' Iio x) := by
-  -- Hint: The key to the maths proof is the previous lemma, `le_sInf_setOf_lcInv_ge`.
-  -- First sort out the math details, then this is straightforward.
-  sorry
+      apply sSup_le
+      intro b hx
+      obtain ⟨x', hx'⟩ := hx
+      rw [← hx'.2]
+      exact le_sInf_setOf_lcInv_ge x x' hx'.1
 
 -- **EXERCISE 5:** Prove that...
 lemma lcInv_ge_of_sSup_lt (x : R) (z : S) (hz : sSup (F '' Iio x) < z) :
     lcInv F z ≥ x := by
+
+      have h: ∀ (x' : R),  x' < x → F x' < z := by
+        intro x' hx'
+        exact lt_of_le_of_lt (le_sSup (Set.mem_image_of_mem F hx')) hz
+
+      by_contra c
+      push Not at c
+      rw [lcInv, sInf_lt_iff] at c
+
+      obtain ⟨a, ha⟩  := c
+      rw [Set.mem_ofPred_eq] at ha
+      have ha':= h a ha.2
+      have ha'' := lt_of_le_of_lt ha.1  ha'
+
+      exact ha''.false
   -- Hint: The key to that is that for all `x' < x` we have `F x' < z`.
   -- Hint: Use a proof by contradiction, where the contradiction is with the property that the
   -- infimum (in the definition of `lcInv F`) is the greatest lower bound for a set.
-  sorry
 
 -- **EXERCISE 6:** Prove that...
 lemma ge_sInf_setOf_lcInv_ge (x : R) (z : S) (hz : sSup (F '' Iio x) < z) :
     z ≥ sInf {y | x ≤ lcInv F y} := by
+      apply sInf_le
+      exact lcInv_ge_of_sSup_lt x z hz
   -- Hint: This follows straightforwardly from `lcInv_ge_of_sSup_lt`.
-  sorry
 
 
 -- From this point on, we will need the assumption of dense ordering. A key lemma about it
@@ -157,24 +196,33 @@ lemma ge_sInf_setOf_lcInv_ge (x : R) (z : S) (hz : sSup (F '' Iio x) < z) :
 -- **EXERCISE 7:** As a warm-up for the next one, prove that...
 lemma sInf_Ioi {α : Type*} [CompleteLattice α] [DenselyOrdered α] {a : α} :
     sInf (Ioi a) = a := by
+      apply sInf_eq_of_forall_ge_of_forall_gt_exists_lt
+      .
+        intro b hb
+        exact le_of_lt hb
+      .
+        intro w hw
+        exact exists_between hw
   -- Hint: Figure out what `sInf_eq_of_forall_ge_of_forall_gt_exists_lt` is saying
   -- and use it and `exists_between` appropriately.
-  sorry
 
 -- **EXERCISE 8:** Prove that...
 lemma sInf_setOf_lcInv_ge_le_sSup [DenselyOrdered S] (x : R) :
     sInf {y | x ≤ lcInv F y} ≤ sSup (F '' Iio x) := by
+      rw [← sInf_Ioi (a:= sSup (F '' Iio x))]
+      exact sInf_le_sInf (fun x' hx' => lcInv_ge_of_sSup_lt x x' hx')
   -- Hint: Show that `sInf {y | x ≤ lcInv F y} ≤ sInf (Ioi (sSup (F '' Iio x)))`.
   -- Then remember the warm-up above.
-  sorry
 
 -- **EXERCISE 9:** Prove that...
 /-- If `G : S → R` is the left-continuous pseudoinverse of `F : R → S`, then we have
 `inf {y ∈ S | G(y) ≥ x} = sup {F(x') | x' < x}`. -/
 theorem sInf_setOf_lcInv_ge_eq_sSup [DenselyOrdered S] (x : R) :
     sInf {y | x ≤ lcInv F y} = sSup (F '' Iio x) := by
+      apply le_antisymm
+      exact sInf_setOf_lcInv_ge_le_sSup x
+      exact sInf_setOf_lcInv_ge_ge_sSup x
   -- Hint: This now follows easily by combining the previous results.
-  sorry
 
 end left_continuous_inverse
 
