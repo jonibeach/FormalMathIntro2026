@@ -87,15 +87,27 @@ variable {σ : W →ₗ[𝕜] V}
 lemma unique_corrector (hf : ker f = ⊥) (v : V) (u₁ u₂ : U)
     (h₁ : v = σ (g v) + f u₁) (h₂ : v = σ (g v) + f u₂) :
     u₁ = u₂ := by
+      have h₃ := add_left_cancel (h₁.symm.trans h₂)
+      have hinj := ker_eq_bot.mp hf
+      exact hinj h₃
   -- First make sure you know which mathematical assumption guarantees uniqueness here and how.
-  sorry
 
 /-- Existence of the "corrector" for a given vector. -/
 lemma exists_corrector (hfg : range f = ker g) (hgσ : g ∘ₗ σ = 1) (v : V) :
     ∃ (u : U), v = σ (g v) + f u := by
+      have h' : (v - σ (g v)) ∈ range f := by
+        rw [hfg]
+        simp only [mem_ker, map_sub]
+        rw [← comp_apply, hgσ]
+        exact sub_self (g v)
+
+      obtain ⟨u', hu'⟩ := mem_range.mp h'
+
+      use u'
+      exact Eq.symm (add_eq_of_eq_sub' hu')
+
   -- First make sure you know which mathematical assumption guarantees existence here and how.
   -- When using the hypothesis `hgσ`, you may find `LinearMap.congr_fun` useful.
-  sorry
 
 -- We now use `Exists.choose` with `exists_corrector` to define a
 -- "corrector" `γ v : U` for any `v : V`.
@@ -125,15 +137,25 @@ and scalar multiplication.
 lemma corrector_smul (hf : ker f = ⊥) (hfg : range f = ker g) (hgσ : g ∘ₗ σ = 1) (c : 𝕜) (v : V) :
     corrector hfg hgσ (c • v)
       = c • corrector hfg hgσ v := by
+        have h := corrector_spec hfg hgσ v
+        have h' := corrector_spec hfg hgσ (c • v)
+        apply_fun (c • ·) at h
+        simp only [smul_add, ← map_smul] at h
+
+        have h'' := unique_corrector hf  (c•v)  (c • corrector hfg hgσ v) (corrector hfg hgσ (c • v)) h h'
+        exact h''.symm
+
   -- Make sure you know the maths proof first. It uses earlier results.
-  sorry
 
 /-- `corrector` respects scalar vector addition. -/
 lemma corrector_add (hf : ker f = ⊥) (hfg : range f = ker g) (hgσ : g ∘ₗ σ = 1) (v₁ v₂ : V) :
     corrector hfg hgσ (v₁ + v₂)
       = corrector hfg hgσ v₁ + corrector hfg hgσ v₂ := by
+        refine unique_corrector hf  (v₁+v₂)  _ _  (corrector_spec hfg hgσ (v₁ + v₂)) ?_
+        nth_rw 1 [corrector_spec hfg hgσ v₁, corrector_spec hfg hgσ v₂]
+        simp only [map_add]
+        abel
   -- Make sure you know the maths proof first. It uses earlier results.
-  sorry
 
 -- This allows us to build a "corrector" linear map.
 /-- The corrector *linear map* `γ : V → U` (such that...). -/
