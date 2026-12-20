@@ -65,7 +65,8 @@ Note also that the function `f` is defined on `ℝ`, but only its values on the 
 should affect the improper integral from `0` to `+∞`. -
 -/
 def HasImproperIntegral (f : ℝ → ℝ) (v : ℝ) : Prop :=
-  sorry -- Replace this `sorry` with *your definition*.
+  (∀ r≥0, IntervalIntegrable f volume 0 r) ∧
+    Tendsto (fun r => (∫ x in 0..r, f x)) atTop (𝓝  v)
 
 /-- **EXERCISE 1:**
 Show (using your definition of improper integrals), that the value of the improper integral of `f`
@@ -73,7 +74,7 @@ is uniquely determined, provided it exists. -/
 lemma hasImproperIntegral_unique {f : ℝ → ℝ} {v₁ v₂ : ℝ}
     (hfv₁ : HasImproperIntegral f v₁) (hfv₂ : HasImproperIntegral f v₂) :
     v₁ = v₂ := by
-  sorry -- Replace this `sorry` with *your proof*.
+      exact tendsto_nhds_unique hfv₁.2 hfv₂.2
 
 /-- **EXERCISE 2:**
 Show (using your definition of improper integrals), that if `f₁` has an improper integral with
@@ -82,28 +83,73 @@ integral with value `v₁ + v₂`. -/
 lemma hasImproperIntegral_add {f₁ f₂ : ℝ → ℝ} {v₁ v₂ : ℝ}
     (hf₁ : HasImproperIntegral f₁ v₁) (hf₂ : HasImproperIntegral f₂ v₂) :
     HasImproperIntegral (f₁ + f₂) (v₁ + v₂) := by
-  sorry -- Replace this `sorry` with *your proof*.
+      constructor
+      . 
+        intro r hr
+        exact IntervalIntegrable.add (hf₁.1 r hr) (hf₂.1 r hr)
+      .
+        have hadd := hf₁.2.add hf₂.2
+        have heventually := eventually_atTop.2 ⟨0, fun r hr => (intervalIntegral.integral_add  (hf₁.1 r hr) (hf₂.1 r hr)).symm⟩
+
+        exact Tendsto.congr' heventually hadd
 
 /-- **EXERCISE 3:**
-Show (using your definition of improper integrals), that the improper integral of `x ↦ e⁻ˣ`
+Show (using your definition improper integrals), that the improper integral of `x ↦ e⁻ˣ`
 from `0` to `+∞` has the value `1`. -/
 lemma hasImproperIntegral_exp_neg :
     HasImproperIntegral (fun x ↦ exp (-x)) 1 := by
-  sorry -- Replace this `sorry` with *your proof*.
+      constructor
+      .
+        intro r hr
+        exact Continuous.intervalIntegrable (by fun_prop) 0 r
+      .
+        suffices h: Tendsto (fun r ↦ (1: ℝ) ) atTop (𝓝 1) ∧ Tendsto (fun r => rexp (-r)) atTop (𝓝 0) by
+          simpa using h.1.sub h.2
+
+        exact ⟨tendsto_const_nhds, tendsto_exp_neg_atTop_nhds_zero⟩
 
 /-- **EXERCISE 4:**
 Show (using your definition of improper integrals), that the constant function `x ↦ 1`
 does not have an improper integral. (No finite value `v ∈ ℝ` is its improper integral.) -/
 lemma not_exists_hasImproperIntegral_const_one :
     ¬ ∃ v, HasImproperIntegral (fun _ ↦ 1) v := by
-  sorry -- Replace this `sorry` with *your proof*.
+      push Not
+      intro v
+      apply mt And.right
+      apply not_tendsto_nhds_of_tendsto_atTop
+
+
+      have h: ∀ r≥0, (∫ (x : ℝ) in 0..r, (fun x ↦ 1) x) = r := by
+          intro r hr
+          simp only [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_one]
+
+
+      have heventually := eventually_atTop.2 ⟨0, fun r hr => h r hr⟩
+      rw [tendsto_congr' heventually]
+      exact tendsto_id
 
 /-- **EXERCISE 5:**
 Show (using your definition of improper integrals), that the function `x ↦ (1 + x)⁻¹`
 does not have an improper integral. (No finite value `v ∈ ℝ` is its improper integral.) -/
 lemma not_exists_hasImproperIntegral_inv_one_add :
     ¬ ∃ v, HasImproperIntegral (fun x ↦ ((1 : ℝ) + x)⁻¹) v := by
-  sorry -- Replace this `sorry` with *your proof*.
+        push Not
+        intro v
+        apply mt And.right
+        simp only [intervalIntegral.integral_comp_add_left, add_zero]
+
+        have h: ∀ r≥0, (∫ (x : ℝ) in 1..1 + r, x⁻¹) = log ((1 + r) / 1) := by
+          intro r hr
+          exact integral_inv_of_pos one_pos (by linarith)
+
+        have heventually := eventually_atTop.2 ⟨0, fun r hr => h r hr⟩
+        rw [tendsto_congr' heventually]
+        apply not_tendsto_nhds_of_tendsto_atTop
+        apply tendsto_log_atTop.comp ?_
+        simp only [div_one]
+        apply tendsto_atTop_add_const_left 
+        exact tendsto_id
+
 
 /-
 Before the next exercise, I give you some auxiliary results about the function
@@ -172,7 +218,16 @@ lemma hasImproperIntegral_explicit_nonintegrable :
     HasImproperIntegral
       (fun x ↦ (sin x) / (log (2 + x)) + (cos x) / ((2 + x) * (log (2 + x)) ^ 2))
       (log 2)⁻¹ := by
-  sorry -- Replace this `sorry` with *your proof*.
+        constructor
+        .
+          intro r hr
+
+          sorry
+
+        .
+          rw [aux_integral]
+          sorry
+        sorry
 
 end improper_integral
 
