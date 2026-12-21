@@ -84,7 +84,7 @@ lemma hasImproperIntegral_add {f₁ f₂ : ℝ → ℝ} {v₁ v₂ : ℝ}
     (hf₁ : HasImproperIntegral f₁ v₁) (hf₂ : HasImproperIntegral f₂ v₂) :
     HasImproperIntegral (f₁ + f₂) (v₁ + v₂) := by
       constructor
-      . 
+      .
         intro r hr
         exact IntervalIntegrable.add (hf₁.1 r hr) (hf₂.1 r hr)
       .
@@ -147,7 +147,7 @@ lemma not_exists_hasImproperIntegral_inv_one_add :
         apply not_tendsto_nhds_of_tendsto_atTop
         apply tendsto_log_atTop.comp ?_
         simp only [div_one]
-        apply tendsto_atTop_add_const_left 
+        apply tendsto_atTop_add_const_left
         exact tendsto_id
 
 
@@ -221,13 +221,20 @@ lemma hasImproperIntegral_explicit_nonintegrable :
         constructor
         .
           intro r hr
+          have hcont: ContinuousOn ((fun x ↦ (sin x) / (log (2 + x)) + (cos x) / ((2 + x) * (log (2 + x)) ^ 2))) (Set.uIcc 0 r) := by
+            rw [Set.uIcc_of_le hr]
+            exact aux_continuousOn.mono Set.Icc_subset_Ici_self
 
-          sorry
-
+          exact hcont.intervalIntegrable
         .
-          rw [aux_integral]
-          sorry
-        sorry
+
+          have heventually := eventually_atTop.2 ⟨0, fun r hr => aux_integral r hr⟩
+          rw [tendsto_congr' heventually]
+
+          suffices h: Tendsto (fun x ↦ (log 2)⁻¹) atTop (𝓝 (log 2)⁻¹) ∧ Tendsto (fun x => cos x / log (2 + x)) atTop (𝓝  0) by
+            simpa using h.1.sub h.2
+
+          exact ⟨tendsto_const_nhds, aux_limit⟩
 
 end improper_integral
 
